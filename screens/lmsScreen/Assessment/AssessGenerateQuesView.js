@@ -122,16 +122,7 @@ export default function AssessGenerateQuesView({ navigation, route }) {
       .then((res) => {
         if (res.status == "success") {
           setIsLoader(false)
-          // const data = res.data;
-          // AssesssmentName = data.assName;
-          // subjectName = data.subjectData[0].subjectNameLang1;
-          // totalTime = data.totalTime;
-          // totalAssMarks = data.totalMarks;
-          // totalAssQuestion = data.noOfQuestion;
-          // setGeneratedAssQuesList(data.questionData);
-          // setStudentList(data.studentData);
-          // assessID = data.assessmentID;
-
+          setFlag((prev) => ({ ...prev, status: true }))
           Alert.alert("Info", "Assessment Generated successfully.")
           // setViewGenerateQuestionList(false)
 

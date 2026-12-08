@@ -97,34 +97,66 @@ export default function AssessmentView({ navigation, editAss }) {
 
 
 
+  const resetModuleVars = () => {
+    bookArguments = [];
+    chapArguments = [];
+    quesTypeArguments = [];
+    quesLavelArguments = [];
+    bookIdsArry = [];
+    chapterIDsArray = [];
+    quesTypeIdsArray = [];
+    quesLavelIdsArray = [];
+    subjName = "";
+    examName = "";
+    examTypeName = "";
+    questionNo = "";
+    qID = "";
+    finalQData = "";
+    selectQuesMarksEdit = [];
+  };
+
+  const resetFormState = () => {
+    resetModuleVars();
+    setSelectedIds({ classID: "", sectionID: "", subjectID: "", examID: "", examTypeID: "", totalQuesNo: "" });
+    setSectionListData([]);
+    setSubjectList([]);
+    setBookList([]);
+    setBookChapterList([]);
+    setAssesExamNameList([]);
+    setAssessQuesTypeList([]);
+    setAssessQuesLavelList([]);
+    setViewStatus({ section: false, subject: false, book: false, chapter: false, examName: false, quesTypeList: false, quesLavel: false, examType: false, dateToDate: false, fixTime: false, totalTime: false, totalQuestion: false });
+    setOtherAsessment({ assessName: '', status: false });
+    setAssessInputName('');
+    setDate(new Date());
+    setDate2(new Date());
+    setDate3(new Date());
+    setHourData(0);
+    setMinutData(0);
+    setData([]);
+    setIsChecked(false);
+    setChapData([]);
+    setIsChapChecked(false);
+    setQuesTypeData([]);
+    setIsQuesTypeChecked(false);
+    setQuesLavelData([]);
+    setIsQuesLavelChecked(false);
+  };
+
+  // Reset all fields only after an assessment is generated/submitted
   useEffect(() => {
-    const goBack = navigation.addListener('focus', () => {
-      setSelectedIds({ classID: "", sectionID: "", subjectID: "", examID: "", examTypeID: "", totalQuesNo: "" });
-      setHourData(0);
-      setMinutData(0);
-      bookArguments = [];
-      chapArguments = [];
-      quesTypeArguments = [];
-      quesLavelArguments = [];
-      bookIdsArry = [];
-      chapterIDsArray = [];
-      quesTypeIdsArray = [];
-      quesLavelIdsArray = [];
-      subjName = "";
-      examName = "";
-      examTypeName = "";
-      questionNo = "";
-      qID = "";
-      finalQData = "";
-      selectQuesMarksEdit = [];
-      AssesssmentName = "";
-      subjectName = "";
-      totalTime = "";
-      totalAssMarks = "";
-      totalAssQuestion = "";
-    });
-    return goBack
-  }, [navigation])
+    if (isFocused && flag?.status) {
+      resetFormState();
+      setFlag((prev) => ({ ...prev, status: false }));
+    }
+  }, [isFocused, flag?.status]);
+
+  // Reset module-level selections on unmount so stale values never leak into a fresh mount
+  useEffect(() => {
+    return () => {
+      resetModuleVars();
+    };
+  }, [])
 
   const otherAssessmentShow = () => {
     setOtherAsessment((prev) => {
@@ -863,6 +895,7 @@ export default function AssessmentView({ navigation, editAss }) {
 
             }
             console.log(sendData, 'sendData')
+            setFlag((prev) => ({ ...prev, status: false }))
             navigation.navigate("assGenerateQueList", { data: res.questionData, sendData: sendData })
             const data = res.questionData
             // setAssessmentQuestion(data)

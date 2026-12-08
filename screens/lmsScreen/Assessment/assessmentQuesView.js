@@ -30,6 +30,8 @@ export default function AssessmentQuesView({ navigation, route }) {
   let generatedAssQuesList = route.params.data.questionData;
   let studentList = route.params.data.studentData;
   let assessID = route.params.data.assessmentID;
+  let classID = route.params.selectedData?.selectedIds?.classID
+  let sectionID = route.params.selectedData?.selectedIds?.sectionID?.sectionID
 
   const { userData } = useContext(GlobleData)
   const [isAssign, setIsAssign] = useState(false);
@@ -105,7 +107,9 @@ export default function AssessmentQuesView({ navigation, route }) {
       "userRefID": userData.data.userRefID,
       "assessmentID": assessID,
       "studentRefIDs": selectStuIDs,
-      "academicYear": userData.data.academicYear
+      "academicYear": userData.data.academicYear,
+      "classID": classID,
+      "sectionID": sectionID
     }
     Services.post(apiRoot.assignAssessmentToStudents, payload)
       .then((res) => {

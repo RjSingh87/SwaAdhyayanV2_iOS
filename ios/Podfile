@@ -5,7 +5,7 @@ require Pod::Executable.execute_command('node', ['-p',
     {paths: [process.argv[1]]},
   )', __dir__]).strip
 
-platform :ios, min_ios_version_supported
+platform :ios, '15.1'
 prepare_react_native_project!
 
 linkage = ENV['USE_FRAMEWORKS']
@@ -42,5 +42,30 @@ target 'SwaAdhyayan' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |c|
+        if c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.1
+          c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.1'
+        end
+      end
+    end
+    installer.pods_project.build_configurations.each do |c|
+      if c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.1
+        c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.1'
+      end
+    end
+
+    # Fix Xcode 27 TOOLCHAIN_DIR resolving to Metal.xctoolchain instead of XcodeDefault.xctoolchain
+    installer.aggregate_targets.each do |aggregate_target|
+      aggregate_target.xcconfigs.each do |variant, _xcconfig|
+        xcconfig_path = aggregate_target.client_root + aggregate_target.xcconfig_relative_path(variant)
+        if File.exist?(xcconfig_path)
+          content = File.read(xcconfig_path)
+          updated = content.gsub('${TOOLCHAIN_DIR}', '${DT_TOOLCHAIN_DIR}')
+          File.write(xcconfig_path, updated) if updated != content
+        end
+      end
+    end
   end
 end
